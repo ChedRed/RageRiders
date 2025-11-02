@@ -1,6 +1,12 @@
-#include "Level.h"
+#include "Level.hpp"
 
 Level::Level(){
+
+    return;
+}
+
+void Level::Load(){
+
     return;
 }
 
@@ -10,5 +16,6 @@ void Level::Render(){
 }
 
 void Level::Stop(){
+
     return;
 }

@@ -4,9 +4,9 @@ project(RageRiders)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON) # TIME SAVER
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
-set(CMAKE_CXX_STANDARD 26)
+set(CMAKE_CXX_STANDARD 20)
 
-add_executable(RageRiders src/main.cpp src/DebugLogger.cpp)
+add_executable(RageRiders src/main.cpp src/DebugLogger.cpp src/CoSS.cpp src/level/Level.cpp)
 set_target_properties(RageRiders PROPERTIES RUNTIME_OUTPUT_DIRECTORY "RageRiders")
 
 

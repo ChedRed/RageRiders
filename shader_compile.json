@@ -1,0 +1,17 @@
+{
+  "lazy": false,
+  "read_format": "glsl",
+  "write_format": "spirv",
+  "shaders": {
+    "frag": {
+      "read_folder": "./pcshaders/frag",
+      "files": [],
+      "write_folder": "./cshaders/frag"
+    },
+    "vert": {
+      "read_folder": "./pcshaders/vert",
+      "files": [],
+      "write_folder": "./cshaders/vert"
+    }
+  }
+}
