@@ -1,17 +1,10 @@
 {
-  "lazy": false,
+  "lazy": true,
   "read_format": "glsl",
-  "write_format": "spirv",
+  "write_format": "msl",
   "shaders": {
-    "frag": {
-      "read_folder": "./pcshaders/frag",
-      "files": [],
-      "write_folder": "./cshaders/frag"
-    },
-    "vert": {
-      "read_folder": "./pcshaders/vert",
-      "files": [],
-      "write_folder": "./cshaders/vert"
-    }
+    "read_folder": "shaders/read",
+    "files": ["default.frag", "default.vert"],
+    "write_folder": "shaders/write"
   }
 }

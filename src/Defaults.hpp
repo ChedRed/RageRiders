@@ -2,8 +2,8 @@
 #include "level/Level.hpp"
 
 typedef struct {
-    int ScreenWidth;
-    int ScreenHeight;
+    unsigned int ScreenWidth;
+    unsigned int ScreenHeight;
 } Options;
 
 Options DefaultOptions = {800, 600};

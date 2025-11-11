@@ -16,6 +16,7 @@
 
 #include <SDL3/SDL.h>
 #include <cstdlib>
+#include <string>
 #include <any>
 
 
@@ -108,11 +109,14 @@ typedef struct{
 * \param ShaderFormat a Uint32 defined by SDL_GPU_SHADERFORMAT.
 *
 * \param ShaderStage an enum defined by SDL_GPU_SHADERSTAGE.
+*
+* \param ShaderEntrypoint an std::string that represents the entrypoint of the shader.
 */
 typedef struct{
     Uint32 UniformCount;
     SDL_GPUShaderFormat ShaderFormat;
     SDL_GPUShaderStage ShaderStage;
+    std::string ShaderEntrypoint;
 } CoSS_CreateShaderInfo;
 
 
@@ -192,7 +196,7 @@ SDL_GPUTexture * CoSS_UploadGPUTexture(void * Data, Uint32 Size, SDL_GPUDevice *
 *
 * \param Info the info used for CoSS_CreateShader.
 */
-SDL_GPUShader * CoSS_CreateShader(const char * Path, SDL_GPUDevice * Device, CoSS_CreateShaderInfo * CoSShaderInfo);
+SDL_GPUShader * CoSS_CreateShader(std::string Path, SDL_GPUDevice * Device, CoSS_CreateShaderInfo * CoSShaderInfo);
 
 
 /** Creates a shader for the GPU.
