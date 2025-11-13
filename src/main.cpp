@@ -11,16 +11,16 @@ SDL_Event e;
 SDL_Window * Window;
 SDL_GPUDevice * Device;
 
-SDL_GPUTextureCreateInfo LastFrameInfo; // Second swapchain texture info
 SDL_GPUTexture * Swapchain; // First swapchain texture
-SDL_GPUTexture * LastFrame; // Second swapchain texture
+// SDL_GPUTexture * LastFrame; // Second swapchain texture
+// SDL_GPUTextureCreateInfo LastFrameInfo; // Second swapchain texture info
 
 int main(int argc, char * argv[]){
     Logger Log = Logger();
     Options Opts = DefaultOptions;
 
     SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMEPAD);
-    Window = SDL_CreateWindow("Pong", Opts.ScreenWidth, Opts.ScreenHeight, SDL_WINDOW_RESIZABLE);
+    Window = SDL_CreateWindow("Rage Riders 1.0.0", Opts.ScreenWidth, Opts.ScreenHeight, SDL_WINDOW_RESIZABLE);
     Log.br(Window, "SDL3", (std::string)"Error: SDL failed to create a window!\n" + SDL_GetError(), -1);
     Device = SDL_CreateGPUDevice(SDL_GPU_SHADERFORMAT_METALLIB, true, NULL);
     Log.br(Device, "SDL3", (std::string)"Error: SDL failed to create a GPU device!\n" + SDL_GetError(), -1);
@@ -29,17 +29,17 @@ int main(int argc, char * argv[]){
 
     Log.i("SDL3", (std::string)"Succesfully initialized SDL with " + SDL_GetGPUDeviceDriver(Device));
     /// Begin copypaste clutter! TODO: Cleanup!
-    LastFrameInfo = {
-        .type = SDL_GPU_TEXTURETYPE_2D,
-        .format = SDL_GetGPUSwapchainTextureFormat(Device, Window),
-        .usage = SDL_GPU_TEXTUREUSAGE_SAMPLER | SDL_GPU_TEXTUREUSAGE_COLOR_TARGET,
-        .width = Opts.ScreenWidth,
-        .height = Opts.ScreenHeight,
-        .layer_count_or_depth = 1,
-        .num_levels = 1,
-        .sample_count = SDL_GPU_SAMPLECOUNT_1,
-    };
-    LastFrame = SDL_CreateGPUTexture(Device, &LastFrameInfo);
+    // LastFrameInfo = {
+    //     .type = SDL_GPU_TEXTURETYPE_2D,
+    //     .format = SDL_GetGPUSwapchainTextureFormat(Device, Window),
+    //     .usage = SDL_GPU_TEXTUREUSAGE_SAMPLER | SDL_GPU_TEXTUREUSAGE_COLOR_TARGET,
+    //     .width = Opts.ScreenWidth,
+    //     .height = Opts.ScreenHeight,
+    //     .layer_count_or_depth = 1,
+    //     .num_levels = 1,
+    //     .sample_count = SDL_GPU_SAMPLECOUNT_1,
+    // };
+    // LastFrame = SDL_CreateGPUTexture(Device, &LastFrameInfo);
 
 
 
@@ -73,14 +73,13 @@ int main(int argc, char * argv[]){
     SDL_GPUVertexAttribute DefaultAttributes[4];
     DefaultAttributes[0] = {.location=0, .buffer_slot=0, .format=SDL_GPU_VERTEXELEMENTFORMAT_FLOAT2, .offset=offsetof(CoSS_Vertex, position)};
     DefaultAttributes[1] = {.location=1, .buffer_slot=0, .format=SDL_GPU_VERTEXELEMENTFORMAT_FLOAT4, .offset=offsetof(CoSS_Vertex, color)};
-    DefaultAttributes[2] = {.location=2, .buffer_slot=1, .format=SDL_GPU_VERTEXELEMENTFORMAT_FLOAT2, .offset=offsetof(CoSS_Point, position)};
-    DefaultAttributes[3] = {.location=3, .buffer_slot=2, .format=SDL_GPU_VERTEXELEMENTFORMAT_FLOAT3, .offset=offsetof(CoSS_Color, color)};
+    DefaultAttributes[2] = {.location=2, .buffer_slot=1, .format=SDL_GPU_VERTEXELEMENTFORMAT_FLOAT2, .offset=offsetof(CoSS_Vertex, position)};
+    DefaultAttributes[3] = {.location=3, .buffer_slot=1, .format=SDL_GPU_VERTEXELEMENTFORMAT_FLOAT4, .offset=offsetof(CoSS_Vertex, color)};
 
 
-    SDL_GPUVertexBufferDescription DefaultPipelineVerticesBufferDescription[3];
+    SDL_GPUVertexBufferDescription DefaultPipelineVerticesBufferDescription[2];
     DefaultPipelineVerticesBufferDescription[0] = {.slot=0, .pitch=sizeof(CoSS_Vertex), .input_rate=SDL_GPU_VERTEXINPUTRATE_VERTEX, .instance_step_rate=0};
-    DefaultPipelineVerticesBufferDescription[1] = {.slot=1, .pitch=sizeof(CoSS_Point), .input_rate=SDL_GPU_VERTEXINPUTRATE_INSTANCE, .instance_step_rate=1};
-    DefaultPipelineVerticesBufferDescription[2] = {.slot=2, .pitch=sizeof(CoSS_Color), .input_rate=SDL_GPU_VERTEXINPUTRATE_INSTANCE, .instance_step_rate=1};
+    DefaultPipelineVerticesBufferDescription[1] = {.slot=1, .pitch=sizeof(CoSS_Vertex), .input_rate=SDL_GPU_VERTEXINPUTRATE_INSTANCE, .instance_step_rate=0};
 
     Log.d("SDL3", "Setup shader infos/descriptions");
 
@@ -108,7 +107,8 @@ int main(int argc, char * argv[]){
     Log.i("SDL3", (std::string)"Created GPU sampler for SDL3");
     /// Finish copypaste clutter
     Level Map = Level();
-    Map.Load();
+    LevelInitializer DefaultInit = {.CollisionLayer=DefaultLevelCollision, .VisibleLayer=DefaultLevelVisible, .CollisionLayerSize=sizeof(DefaultLevelCollision), .VisibleLayerSize=sizeof(DefaultLevelVisible)};
+    Map.Load(&DefaultInit, Device);
 
     while (loop){
         while (SDL_PollEvent(&e)){
@@ -120,11 +120,11 @@ int main(int argc, char * argv[]){
                 case SDL_EVENT_WINDOW_RESIZED:
                     int tWindoWidth, tWindowHeight;
                     SDL_GetWindowSize(Window, &tWindoWidth, &tWindowHeight); // Get window height
-                    LastFrameInfo.width = tWindoWidth;
-                    LastFrameInfo.height = tWindowHeight;
+                    // LastFrameInfo.width = tWindoWidth;
+                    // LastFrameInfo.height = tWindowHeight;
 
-                    SDL_ReleaseGPUTexture(Device, LastFrame); // Recreate secondary swapchain GPU texture
-                    LastFrame = SDL_CreateGPUTexture(Device, &LastFrameInfo);
+                    // SDL_ReleaseGPUTexture(Device, LastFrame); // Recreate secondary swapchain GPU texture
+                    // LastFrame = SDL_CreateGPUTexture(Device, &LastFrameInfo);
 
                     Opts.ScreenWidth = tWindoWidth; // Set new screen size
                     Opts.ScreenHeight = tWindowHeight;
@@ -138,18 +138,25 @@ int main(int argc, char * argv[]){
         SDL_GPUColorTargetInfo RenderTarget = {.texture=Swapchain, .clear_color={0.0f, 0.0f, 0.0f, 1.0f}, .load_op=SDL_GPU_LOADOP_CLEAR, .store_op=SDL_GPU_STOREOP_STORE, .cycle=true};
         SDL_GPURenderPass * RenderPass = SDL_BeginGPURenderPass(Command, &RenderTarget, 1, NULL);
         SDL_BindGPUGraphicsPipeline(RenderPass, DefaultPipeline);
-        // Map.Render(); // or smth idk
+
+        float WidthFraction = (float)Opts.ScreenWidth/(float)32;
+        float HeightFraction = (float)Opts.ScreenHeight/(float)18;
+        float boolFraction = (WidthFraction>HeightFraction)?HeightFraction:WidthFraction;
+
+        float Viewport[4] = {(float)Opts.ScreenWidth/boolFraction, (float)Opts.ScreenHeight/boolFraction, 1};
+        SDL_PushGPUVertexUniformData(Command, 0, &Viewport, sizeof(Viewport));
+        Map.Render(Device, Command, RenderPass);
 
         // Push to screen
         SDL_EndGPURenderPass(RenderPass);
         SDL_SubmitGPUCommandBuffer(Command);
 
         // Copy current frame to previous frame texture
-        SDL_GPUCopyPass * CopyPass = SDL_BeginGPUCopyPass(Command);
-        SDL_GPUTextureLocation SwapchainLocation = {.texture=Swapchain, .mip_level=0, .layer=0, .x=0, .y=0, .z=0};
-        SDL_GPUTextureLocation LastFrameLocation = {.texture=LastFrame, .mip_level=0, .layer=0, .x=0, .y=0, .z=0};
-        SDL_CopyGPUTextureToTexture(CopyPass, &SwapchainLocation, &LastFrameLocation, Opts.ScreenWidth, Opts.ScreenHeight, 1, false); // Errorful line
-        SDL_EndGPUCopyPass(CopyPass);
+        // SDL_GPUCopyPass * CopyPass = SDL_BeginGPUCopyPass(Command);
+        // SDL_GPUTextureLocation SwapchainLocation = {.texture=Swapchain, .mip_level=0, .layer=0, .x=0, .y=0, .z=0};
+        // SDL_GPUTextureLocation LastFrameLocation = {.texture=LastFrame, .mip_level=0, .layer=0, .x=0, .y=0, .z=0};
+        // SDL_CopyGPUTextureToTexture(CopyPass, &SwapchainLocation, &LastFrameLocation, Opts.ScreenWidth, Opts.ScreenHeight, 1, false);
+        // SDL_EndGPUCopyPass(CopyPass);
         // Finish copypaste clutter
 
         Log.br(SDL_GetError(), "SDL3", (std::string)"Error: Catchall found an SDL error!\n" + SDL_GetError(), 1);
