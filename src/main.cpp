@@ -1,8 +1,6 @@
 #include <SDL3/SDL.h>
 #include "DebugLogger.hpp"
 #include "Defaults.hpp"
-#include "SDL3/SDL_filesystem.h"
-#include "SDL3/SDL_gpu.h"
 #include "level/Level.hpp"
 
 bool loop = true;
@@ -20,7 +18,7 @@ int main(int argc, char * argv[]){
     Options Opts = DefaultOptions;
 
     SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMEPAD);
-    Window = SDL_CreateWindow("Rage Riders 1.0.0", Opts.ScreenWidth, Opts.ScreenHeight, SDL_WINDOW_RESIZABLE);
+    Window = SDL_CreateWindow("Rage Riders - 1.0.0", Opts.ScreenWidth, Opts.ScreenHeight, SDL_WINDOW_RESIZABLE);
     Log.br(Window, "SDL3", (std::string)"Error: SDL failed to create a window!\n" + SDL_GetError(), -1);
     Device = SDL_CreateGPUDevice(SDL_GPU_SHADERFORMAT_METALLIB, true, NULL);
     Log.br(Device, "SDL3", (std::string)"Error: SDL failed to create a GPU device!\n" + SDL_GetError(), -1);
@@ -131,7 +129,6 @@ int main(int argc, char * argv[]){
                     break;
             }
         }
-
         // Begin second copypaste clutter!
         SDL_GPUCommandBuffer * Command = SDL_AcquireGPUCommandBuffer(Device);
         SDL_WaitAndAcquireGPUSwapchainTexture(Command, Window, &Swapchain, &Opts.ScreenWidth, &Opts.ScreenHeight);
