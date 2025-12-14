@@ -1,5 +1,6 @@
 #pragma once
 #include "level/Level.hpp"
+#include <nlohmann/json.hpp>
 
 typedef struct {
     unsigned int ScreenWidth;
@@ -8,23 +9,17 @@ typedef struct {
 
 inline Options DefaultOptions = {800, 600};
 
-inline CoSS_Point DefaultLevelCollision[] = {
-    {0, 0},
-    {10, 0},
-    {0, 10},
-    {10, 10}
-};
+extern CoSS_Point DefaultLevelCollision[4];
 
-inline CoSS_Vertex DefaultLevelVisible[] = {
-    {-5, -5, 0.1, 0.1, 0.1, 1},
-    {10, -5, 0.1, 0.1, 0.1, 1},
-    {-5, 10, 0.1, 0.1, 0.1, 1},
-    {10, 10, 0.1, 0.1, 0.1, 1},
-    {10, 10, 0.1, 0.1, 0.1, 1}, // For skipping, double your last location and your next,
-    {0, 0, 0.4, 0.4, 0.4, 1},
-    {0, 0, 0.4, 0.4, 0.4, 1},
-    {0, 10, 0.4, 0.4, 0.4, 1},
-    {10, 0, 0.4, 0.4, 0.4, 1},
-    {10, 10, 0.4, 0.4, 0.4, 1},
-    {10, 10, 0.4, 0.4, 0.4, 1},
-}; // Double the last point as well???
+extern CoSS_Vertex DefaultLevelVisible[11];
+
+inline nlohmann::json DefaultKeybinds = nlohmann::json::parse(R"(
+{
+    "player": {
+        "left": ["left_joystick_left", "a"],
+        "right": ["right_joystick_right", "d"],
+        "up": ["up_joystick_up", "w"],
+        "down": ["down_joystick_down", "s"]
+    }
+}
+)");

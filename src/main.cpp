@@ -1,7 +1,8 @@
-#include <SDL3/SDL.h>
+#include "CoSS.hpp"
 #include "DebugLogger.hpp"
-#include "Defaults.hpp"
 #include "level/Level.hpp"
+#include "controllee/Masterboard.hpp"
+#include "Defaults.hpp"
 
 bool loop = true;
 
@@ -13,9 +14,20 @@ SDL_GPUTexture * Swapchain; // First swapchain texture
 // SDL_GPUTexture * LastFrame; // Second swapchain texture
 // SDL_GPUTextureCreateInfo LastFrameInfo; // Second swapchain texture info
 
+
+// Masterboard Controlee;
+// Loggerz Log;
+// Options Opts;
+
 int main(int argc, char * argv[]){
-    Logger Log = Logger();
+    Masterboard Controls = Masterboard(); // Stupido
+    Loggerz Log = Loggerz();
     Options Opts = DefaultOptions;
+    // Controlee.LoadControls(DefaultKeybinds);
+
+    // Controlee = Masterboard();
+    // Log = Loggerz();
+    // Opts = DefaultOptions;
 
     SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMEPAD);
     Window = SDL_CreateWindow("Rage Riders - 1.0.0", Opts.ScreenWidth, Opts.ScreenHeight, SDL_WINDOW_RESIZABLE);
@@ -24,6 +36,7 @@ int main(int argc, char * argv[]){
     Log.br(Device, "SDL3", (std::string)"Error: SDL failed to create a GPU device!\n" + SDL_GetError(), -1);
     SDL_ClaimWindowForGPUDevice(Device, Window);
     SDL_SetWindowMinimumSize(Window, 800, 600);
+
 
     Log.i("SDL3", (std::string)"Succesfully initialized SDL with " + SDL_GetGPUDeviceDriver(Device));
     /// Begin copypaste clutter! TODO: Cleanup!
@@ -38,6 +51,7 @@ int main(int argc, char * argv[]){
     //     .sample_count = SDL_GPU_SAMPLECOUNT_1,
     // };
     // LastFrame = SDL_CreateGPUTexture(Device, &LastFrameInfo);
+
 
 
 
@@ -136,11 +150,13 @@ int main(int argc, char * argv[]){
         SDL_GPURenderPass * RenderPass = SDL_BeginGPURenderPass(Command, &RenderTarget, 1, NULL);
         SDL_BindGPUGraphicsPipeline(RenderPass, DefaultPipeline);
 
+        // Log.d("SDL3", "Printing Screen parameters:");
+        // Log.d("SDL3", std::to_string(Opts.ScreenWidth) + ", " + std::to_string(Opts.ScreenHeight));
         float WidthFraction = (float)Opts.ScreenWidth/(float)32;
         float HeightFraction = (float)Opts.ScreenHeight/(float)18;
         float boolFraction = (WidthFraction>HeightFraction)?HeightFraction:WidthFraction;
 
-        float Viewport[4] = {(float)Opts.ScreenWidth/boolFraction, (float)Opts.ScreenHeight/boolFraction, 1};
+        float Viewport[4] = {(float)Opts.ScreenWidth/boolFraction, (float)Opts.ScreenHeight/boolFraction, 1, 0};
         SDL_PushGPUVertexUniformData(Command, 0, &Viewport, sizeof(Viewport));
         Map.Render(Device, Command, RenderPass);
 

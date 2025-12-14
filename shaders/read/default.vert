@@ -12,6 +12,6 @@ layout(set = 1, binding = 0, std140) uniform camera { // Number of uniforms defi
 };
 
 void main() {
-    gl_Position = vec4(position / viewport.xy, 0.0f, viewport.z);
+    gl_Position = vec4((position + offset) / viewport.xy, 0.0f, viewport.z);
     v_color = color;
 }
