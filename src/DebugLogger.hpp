@@ -4,9 +4,9 @@
 #include <iomanip>
 #include <iostream>
 
-class Loggerz{
+class Logger{
     public:
-    Loggerz();
+    Logger();
     void i(std::string label, std::string values);
     void d(std::string label, std::string values);
     void w(std::string label, std::string values);
@@ -21,11 +21,11 @@ class Loggerz{
     void c(std::string label, std::string values, std::string color);
 };
 
-inline Loggerz::Loggerz(){
+inline Logger::Logger(){
     return;
 }
 
-inline void Loggerz::c(std::string label, std::string value, std::string color){
+inline void Logger::c(std::string label, std::string value, std::string color){
     std::stringstream ss(value);
     std::string line;
 
@@ -36,32 +36,32 @@ inline void Loggerz::c(std::string label, std::string value, std::string color){
     return;
 }
 
-inline void Loggerz::i(std::string label, std::string value){
+inline void Logger::i(std::string label, std::string value){
     c(label, value, "");
     return;
 }
 
-inline void Loggerz::d(std::string label, std::string value){
+inline void Logger::d(std::string label, std::string value){
     c(label, value, "\033[34m");
     return;
 }
 
-inline void Loggerz::w(std::string label, std::string value){
+inline void Logger::w(std::string label, std::string value){
     c(label, value, "\033[33m");
     return;
 }
 
-inline void Loggerz::e(std::string label, std::string value){
+inline void Logger::e(std::string label, std::string value){
     c(label, value, "\033[31m");
     return;
 }
 
-inline void Loggerz::r(std::string label, std::string value, int err){
+inline void Logger::r(std::string label, std::string value, int err){
     c(label, value, "\033[37;41m");
     exit(err);
 }
 
-inline void Loggerz::bi(bool b, std::string label, std::string value){
+inline void Logger::bi(bool b, std::string label, std::string value){
     if (value.empty()) return;
     if (!b){
         i(label, value);
@@ -71,7 +71,7 @@ inline void Loggerz::bi(bool b, std::string label, std::string value){
     return;
 }
 
-inline void Loggerz::bd(bool b, std::string label, std::string value){
+inline void Logger::bd(bool b, std::string label, std::string value){
     if (value.empty()) return;
     if (!b){
         d(label, value);
@@ -81,7 +81,7 @@ inline void Loggerz::bd(bool b, std::string label, std::string value){
     return;
 }
 
-inline void Loggerz::bw(bool b, std::string label, std::string value){
+inline void Logger::bw(bool b, std::string label, std::string value){
     if (value.empty()) return;
     if (!b){
         w(label, value);
@@ -91,7 +91,7 @@ inline void Loggerz::bw(bool b, std::string label, std::string value){
     return;
 }
 
-inline void Loggerz::be(bool b, std::string label, std::string value){
+inline void Logger::be(bool b, std::string label, std::string value){
     if (value.empty()) return;
     if (!b){
         e(label, value);
@@ -101,7 +101,7 @@ inline void Loggerz::be(bool b, std::string label, std::string value){
     return;
 }
 
-inline void Loggerz::br(bool b, std::string label, std::string value, int err){
+inline void Logger::br(bool b, std::string label, std::string value, int err){
     if (value.empty()) return;
     if (!b){
         r(label, value, err);

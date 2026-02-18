@@ -9,7 +9,7 @@ Level::Level(){
 }
 
 void Level::Load(LevelInitializer * Init, SDL_GPUDevice * Device){
-    Loggerz Log = Loggerz();
+    Logger Log = Logger();
     CollisionLayer = Init->CollisionLayer;
     VisibleLayer = Init->VisibleLayer;
     // CollisionLayerBuffer = CoSS_UploadGPUBuffer(Device, CollisionLayer, Init->CollisionLayerSize, &CoSS_UploadGPUVertexCycling);

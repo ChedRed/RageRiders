@@ -10,7 +10,7 @@ set(CMAKE_CXX_STANDARD 20)
 if (APPLE)
     set(MACOSX_BUNDLE_ICON_FILE icon.icns)
     set_source_files_properties("${CMAKE_SOURCE_DIR}/comp/icon.icns" PROPERTIES MACOSX_PACKAGE_LOCATION "Resources")
-    add_executable(RageRiders MACOSX_BUNDLE src/main.cpp src/CoSS.cpp src/level/Level.cpp src/controllee/Masterboard.cpp src/Defaults.cpp comp/icon.icns)
+    add_executable(RageRiders MACOSX_BUNDLE src/main.cpp src/CoSS.cpp src/level/Level.cpp src/controller/Control.cpp comp/icon.icns)
 
 else()
     add_executable(RageRiders src/main.cpp src/CoSS.cpp src/level/Level.cpp)

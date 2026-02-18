@@ -14,6 +14,7 @@
 //  -  Copyright (c) 2025 Ryan Chou
 //
 
+#pragma once
 #include <SDL3/SDL.h>
 #include <cstdlib>
 #include <string>

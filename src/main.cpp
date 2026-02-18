@@ -1,8 +1,8 @@
 #include "CoSS.hpp"
 #include "DebugLogger.hpp"
 #include "level/Level.hpp"
-#include "controllee/Masterboard.hpp"
-#include "Defaults.hpp"
+#include "controller/Control.hpp"
+#include <string>
 
 bool loop = true;
 
@@ -14,20 +14,57 @@ SDL_GPUTexture * Swapchain; // First swapchain texture
 // SDL_GPUTexture * LastFrame; // Second swapchain texture
 // SDL_GPUTextureCreateInfo LastFrameInfo; // Second swapchain texture info
 
+CoSS_Point DefaultLevelCollision[4] = {
+    {0, 0},
+    {10, 0},
+    {0, 10},
+    {10, 10}
+};
 
-// Masterboard Controlee;
-// Loggerz Log;
-// Options Opts;
+CoSS_Vertex DefaultLevelVisible[11] = {
+    {-5, -5, 0.1, 0.1, 0.1, 1},
+    {10, -5, 0.1, 0.1, 0.1, 1},
+    {-5, 10, 0.1, 0.1, 0.1, 1},
+    {10, 10, 0.1, 0.1, 0.1, 1},
+    {10, 10, 0.1, 0.1, 0.1, 1}, // For skipping, double your last location and your next,
+    {0, 0, 0.4, 0.4, 0.4, 1},
+    {0, 0, 0.4, 0.4, 0.4, 1},
+    {0, 10, 0.4, 0.4, 0.4, 1},
+    {10, 0, 0.4, 0.4, 0.4, 1},
+    {10, 10, 0.4, 0.4, 0.4, 1},
+    {10, 10, 0.4, 0.4, 0.4, 1},
+}; // Double the last point as well???
+
+typedef struct {
+    unsigned int ScreenWidth;
+    unsigned int ScreenHeight;
+} Options;
+
+inline Options DefaultOptions = {800, 600};
+
+extern CoSS_Point DefaultLevelCollision[4];
+
+extern CoSS_Vertex DefaultLevelVisible[11];
+
+inline nlohmann::json DefaultKeybinds = nlohmann::json::parse(R"(
+{
+    "player": {
+        "steer_left": ["left_joystick_left", "a"],
+        "steer_right": ["left_joystick_right", "d"],
+        "accelerate": ["right_joystick_up", "w"],
+        "brake": ["right_joystick_down", "s"]
+    }
+}
+)");
+
 
 int main(int argc, char * argv[]){
-    Masterboard Controls = Masterboard(); // Stupido
-    Loggerz Log = Loggerz();
+    Control Controls = Control();
     Options Opts = DefaultOptions;
-    // Controlee.LoadControls(DefaultKeybinds);
+    Logger Log = Logger();
+    // Log.d("Fucker", std::to_string(sizeof(Control)));
+    // Controls.LoadControls(DefaultKeybinds);
 
-    // Controlee = Masterboard();
-    // Log = Loggerz();
-    // Opts = DefaultOptions;
 
     SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMEPAD);
     Window = SDL_CreateWindow("Rage Riders - 1.0.0", Opts.ScreenWidth, Opts.ScreenHeight, SDL_WINDOW_RESIZABLE);

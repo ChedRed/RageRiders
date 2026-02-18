@@ -5,9 +5,9 @@
 class Masterboard {
     public:
     Masterboard();
-    void LoadControls(nlohmann::json Controlmap);
+    // void LoadControls(nlohmann::json Controlmap);
     // float PollInputs(std::string Controlname);
     private:
-    // std::vector<std::pair<std::string, std::vector<std::string> > > Controls;
+    std::vector<std::pair<std::string, std::vector<std::string> > > Controls;
     // const bool * Keystates;
 };
