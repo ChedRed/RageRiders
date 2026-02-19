@@ -1,5 +1,6 @@
 #include "CoSS.hpp"
 #include "DebugLogger.hpp"
+#include "SDL3/SDL_gpu.h"
 #include "level/Level.hpp"
 #include "controller/Control.hpp"
 #include <string>
@@ -59,7 +60,7 @@ inline nlohmann::json DefaultKeybinds = nlohmann::json::parse(R"(
 
 
 int main(int argc, char * argv[]){
-    Control Controls = Control();
+    // Control Controls = Control();
     Options Opts = DefaultOptions;
     Logger Log = Logger();
     // Log.d("Fucker", std::to_string(sizeof(Control)));
@@ -69,7 +70,7 @@ int main(int argc, char * argv[]){
     SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMEPAD);
     Window = SDL_CreateWindow("Rage Riders - 1.0.0", Opts.ScreenWidth, Opts.ScreenHeight, SDL_WINDOW_RESIZABLE);
     Log.br(Window, "SDL3", (std::string)"Error: SDL failed to create a window!\n" + SDL_GetError(), -1);
-    Device = SDL_CreateGPUDevice(SDL_GPU_SHADERFORMAT_METALLIB, true, NULL);
+    Device = SDL_CreateGPUDevice(SDL_GPU_SHADERFORMAT_SPIRV, true, NULL);
     Log.br(Device, "SDL3", (std::string)"Error: SDL failed to create a GPU device!\n" + SDL_GetError(), -1);
     SDL_ClaimWindowForGPUDevice(Device, Window);
     SDL_SetWindowMinimumSize(Window, 800, 600);
@@ -94,11 +95,16 @@ int main(int argc, char * argv[]){
 
     // Create shaders from filepaths
     Log.i("SDL3", SDL_GetBasePath());
-    CoSS_CreateShaderInfo VertDefaultShaderInfo = {.UniformCount=1, .ShaderFormat=SDL_GPU_SHADERFORMAT_METALLIB, .ShaderStage=SDL_GPU_SHADERSTAGE_VERTEX, .ShaderEntrypoint="main0_vert"};
-    CoSS_CreateShaderInfo FragDefaultShaderInfo = {.UniformCount=0, .ShaderFormat=SDL_GPU_SHADERFORMAT_METALLIB, .ShaderStage=SDL_GPU_SHADERSTAGE_FRAGMENT, .ShaderEntrypoint="main0_frag"};
-    SDL_GPUShader * VertDefaultShader = CoSS_CreateShader(((std::string)SDL_GetBasePath() + "shaders/default.metallib").c_str(), Device, &VertDefaultShaderInfo);
-    SDL_GPUShader * FragDefaultShader = CoSS_CreateShader(((std::string)SDL_GetBasePath() + "shaders/default.metallib").c_str(), Device, &FragDefaultShaderInfo);
+    // CoSS_CreateShaderInfo VertDefaultShaderInfo = {.UniformCount=1, .ShaderFormat=SDL_GPU_SHADERFORMAT_METALLIB, .ShaderStage=SDL_GPU_SHADERSTAGE_VERTEX, .ShaderEntrypoint="main0_vert"};
+    // CoSS_CreateShaderInfo FragDefaultShaderInfo = {.UniformCount=0, .ShaderFormat=SDL_GPU_SHADERFORMAT_METALLIB, .ShaderStage=SDL_GPU_SHADERSTAGE_FRAGMENT, .ShaderEntrypoint="main0_frag"};
+    // SDL_GPUShader * VertDefaultShader = CoSS_CreateShader(((std::string)SDL_GetBasePath() + "shaders/default.metallib").c_str(), Device, &VertDefaultShaderInfo);
+    // SDL_GPUShader * FragDefaultShader = CoSS_CreateShader(((std::string)SDL_GetBasePath() + "shaders/default.metallib").c_str(), Device, &FragDefaultShaderInfo);
 
+
+    CoSS_CreateShaderInfo VertDefaultShaderInfo = {.UniformCount=1, .ShaderFormat=SDL_GPU_SHADERFORMAT_SPIRV, .ShaderStage=SDL_GPU_SHADERSTAGE_VERTEX};
+    CoSS_CreateShaderInfo FragDefaultShaderInfo = {.UniformCount=0, .ShaderFormat=SDL_GPU_SHADERFORMAT_SPIRV, .ShaderStage=SDL_GPU_SHADERSTAGE_FRAGMENT};
+    SDL_GPUShader * VertDefaultShader = CoSS_CreateShader(((std::string)SDL_GetBasePath() + "shaders/default.vert.spv").c_str(), Device, &VertDefaultShaderInfo);
+    SDL_GPUShader * FragDefaultShader = CoSS_CreateShader(((std::string)SDL_GetBasePath() + "shaders/default.frag.spv").c_str(), Device, &FragDefaultShaderInfo);
 
     Log.br(SDL_GetError(), "SDL3", (std::string)"Error: SDL failed to read the shaders provided!\n" + SDL_GetError(), -1);
     Log.i("SDL3", "Successully accessed shader files");

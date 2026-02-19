@@ -1,0 +1,10 @@
+{
+  "lazy": true,
+  "read_format": "glsl",
+  "write_format": "spirv",
+  "shaders": {
+    "read_folder": "shaders/read",
+    "files": ["default.frag", "default.vert"],
+    "write_folder": "shaders/write"
+  }
+}

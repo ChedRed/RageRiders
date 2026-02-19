@@ -13,7 +13,7 @@ if (APPLE)
     add_executable(RageRiders MACOSX_BUNDLE src/main.cpp src/CoSS.cpp src/level/Level.cpp src/controller/Control.cpp comp/icon.icns)
 
 else()
-    add_executable(RageRiders src/main.cpp src/CoSS.cpp src/level/Level.cpp)
+    add_executable(RageRiders src/main.cpp src/CoSS.cpp src/level/Level.cpp src/controller/Control.cpp)
 endif()
 set_target_properties(RageRiders PROPERTIES RUNTIME_OUTPUT_DIRECTORY "build")
 
@@ -39,4 +39,6 @@ if (APPLE)
 
 elseif (UNIX)
     file(COPY "buildfiles/Resources" DESTINATION "RageRiders")
+    add_custom_command(TARGET RageRiders POST_BUILD COMMAND ${CMAKE_COMMAND} -E copy_if_different "${CMAKE_SOURCE_DIR}/shaders/write/default.vert.spv" "build/shaders/")
+    add_custom_command(TARGET RageRiders POST_BUILD COMMAND ${CMAKE_COMMAND} -E copy_if_different "${CMAKE_SOURCE_DIR}/shaders/write/default.frag.spv" "build/shaders/")
 endif()
