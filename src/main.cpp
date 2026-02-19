@@ -96,8 +96,8 @@ int main(int argc, char * argv[]){
     Log.i("SDL3", SDL_GetBasePath());
     CoSS_CreateShaderInfo VertDefaultShaderInfo = {.UniformCount=1, .ShaderFormat=SDL_GPU_SHADERFORMAT_METALLIB, .ShaderStage=SDL_GPU_SHADERSTAGE_VERTEX, .ShaderEntrypoint="main0_vert"};
     CoSS_CreateShaderInfo FragDefaultShaderInfo = {.UniformCount=0, .ShaderFormat=SDL_GPU_SHADERFORMAT_METALLIB, .ShaderStage=SDL_GPU_SHADERSTAGE_FRAGMENT, .ShaderEntrypoint="main0_frag"};
-    SDL_GPUShader * VertDefaultShader = CoSS_CreateShader((std::string)SDL_GetBasePath() + "shaders/default.metallib", Device, &VertDefaultShaderInfo);
-    SDL_GPUShader * FragDefaultShader = CoSS_CreateShader((std::string)SDL_GetBasePath() + "shaders/default.metallib", Device, &FragDefaultShaderInfo);
+    SDL_GPUShader * VertDefaultShader = CoSS_CreateShader(((std::string)SDL_GetBasePath() + "shaders/default.metallib").c_str(), Device, &VertDefaultShaderInfo);
+    SDL_GPUShader * FragDefaultShader = CoSS_CreateShader(((std::string)SDL_GetBasePath() + "shaders/default.metallib").c_str(), Device, &FragDefaultShaderInfo);
 
 
     Log.br(SDL_GetError(), "SDL3", (std::string)"Error: SDL failed to read the shaders provided!\n" + SDL_GetError(), -1);

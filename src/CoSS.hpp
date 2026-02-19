@@ -14,10 +14,9 @@
 //  -  Copyright (c) 2025 Ryan Chou
 //
 
-#pragma once
 #include <SDL3/SDL.h>
 #include <cstdlib>
-#include <string>
+#include <any>
 
 
 /** A struct with a 2D position and color.
@@ -26,40 +25,37 @@
 *
 * \param Color four floats defining the RGBA values.
 */
-// typedef struct CoSS_Vertex CoSS_Vertex;
-struct CoSS_Vertex{
+typedef struct{
     float position[2];
     float color[4];
-};
+} CoSS_Vertex;
 
 
 /** A struct with a 2D position.
 *
 * \param Position two floats defining the X and Y position.
 */
-// typedef struct CoSS_Point CoSS_Point;
-struct CoSS_Point{
+typedef struct{
     float position[2];
-};
+} CoSS_Point;
+
 
 /** A struct with an RGBA color.
 *
 * \param Position four floats defining the RGBA components of a color.
 */
-// typedef struct CoSS_Color CoSS_Color;
-struct CoSS_Color{
+typedef struct{
     float color[4];
-};
+} CoSS_Color;
 
 
 /** A struct with a 4D position.
 *
 * \param Position four floats defining the X and Y position, as well as width and height.
 */
-// typedef struct CoSS_Viewport CoSS_Viewport;
-struct CoSS_Viewport{
+typedef struct{
     float position[4];
-};
+} CoSS_Viewport;
 
 
 /** A struct designed to hold data.
@@ -70,12 +66,11 @@ struct CoSS_Viewport{
 *
 * \param Offset the offset in memory that the data should be placed.
 */
-// typedef struct CoSS_Packet CoSS_Packet;
-struct CoSS_Packet{
+typedef struct{
     void * Data;
     Uint32 Size;
     Uint32 Offset;
-};
+} CoSS_Packet;
 
 
 /** A struct with info for CoSS_UploadGPU.
@@ -84,15 +79,16 @@ struct CoSS_Packet{
 *
 * \param Cycling wether or not to use cycling provided by SDL.
 */
-// typedef struct CoSS_UploadGPUBufferInfo CoSS_UploadGPUBufferInfo;
-struct CoSS_UploadGPUBufferInfo{
+typedef struct{
     SDL_GPUBufferUsageFlags BufferUsage;
     bool Cycling;
-};
-// struct CoSS_UpdateGPUBufferInfo{
-//     SDL_GPUBuffer * Buffer;
-//     CoSS_Packet * Packets;
-// };
+} CoSS_UploadGPUBufferInfo;
+
+
+typedef struct{
+    SDL_GPUBuffer * Buffer;
+    CoSS_Packet * Packets;
+} CoSS_UpdateGPUBufferInfo;
 
 
 /** A struct with info for CoSS_UploadGPU.
@@ -101,11 +97,10 @@ struct CoSS_UploadGPUBufferInfo{
 *
 * \param Cycling wether or not to use cycling provided by SDL.
 */
-// typedef struct CoSS_UploadGPUTextureInfo CoSS_UploadGPUTextureInfo;
-struct CoSS_UploadGPUTextureInfo{
+typedef struct{
     SDL_GPUTextureCreateInfo * TextureInfo;
     bool Cycling;
-};
+} CoSS_UploadGPUTextureInfo;
 
 
 /** A struct with info for CoSS_CreateShader.
@@ -113,16 +108,13 @@ struct CoSS_UploadGPUTextureInfo{
 * \param ShaderFormat a Uint32 defined by SDL_GPU_SHADERFORMAT.
 *
 * \param ShaderStage an enum defined by SDL_GPU_SHADERSTAGE.
-*
-* \param ShaderEntrypoint an std::string that represents the entrypoint of the shader.
 */
-// typedef struct CoSS_CreateShaderInfo CoSS_CreateShaderInfo;
-struct CoSS_CreateShaderInfo{
+typedef struct{
     Uint32 UniformCount;
     SDL_GPUShaderFormat ShaderFormat;
     SDL_GPUShaderStage ShaderStage;
-    std::string ShaderEntrypoint;
-};
+    const char * ShaderEntrypoint;
+} CoSS_CreateShaderInfo;
 
 
 /** A struct with info for CoSS_CreatePipeline.
@@ -131,8 +123,7 @@ struct CoSS_CreateShaderInfo{
 *
 * \param ShaderStage an enum defined by SDL_GPU_SHADERSTAGE.
 */
-// typedef struct CoSS_CreatePipelineInfo CoSS_CreatePipelineInfo;
-struct CoSS_CreatePipelineInfo{
+typedef struct{
     SDL_GPUVertexBufferDescription * VertexBufferDescription;
     Uint32 VertexBufferSize;
     SDL_GPUVertexAttribute * VertexAttributes;
@@ -141,14 +132,16 @@ struct CoSS_CreatePipelineInfo{
     SDL_GPUShader * FragmentShader;
     SDL_GPUPrimitiveType PrimitiveType;
     SDL_GPUGraphicsPipelineTargetInfo PipelineTarget;
-};
+} CoSS_CreatePipelineInfo;
 
 
 /* */
-extern CoSS_UploadGPUBufferInfo CoSS_UploadGPUVertexCycling;
-extern CoSS_UploadGPUBufferInfo CoSS_UploadGPUVertexNoCycle;
-extern CoSS_UploadGPUBufferInfo CoSS_UploadGPUUniformCycling;
-extern CoSS_UploadGPUBufferInfo CoSS_UploadGPUUniformNoCycle;
+inline struct {
+    CoSS_UploadGPUBufferInfo VertexCycling = {.BufferUsage=SDL_GPU_BUFFERUSAGE_VERTEX, .Cycling=true};
+    CoSS_UploadGPUBufferInfo VertexNoCycle = {.BufferUsage=SDL_GPU_BUFFERUSAGE_VERTEX, .Cycling=false};
+    CoSS_UploadGPUBufferInfo UniformCycling = {.BufferUsage=SDL_GPU_BUFFERUSAGE_GRAPHICS_STORAGE_READ, .Cycling=true};
+    CoSS_UploadGPUBufferInfo UniformNoCycle = {.BufferUsage=SDL_GPU_BUFFERUSAGE_GRAPHICS_STORAGE_READ, .Cycling=false};
+} CoSS_UploadGPUInfoGeneric;
 
 
 /** Uploads data to the GPU.
@@ -200,7 +193,7 @@ SDL_GPUTexture * CoSS_UploadGPUTexture(void * Data, Uint32 Size, SDL_GPUDevice *
 *
 * \param Info the info used for CoSS_CreateShader.
 */
-SDL_GPUShader * CoSS_CreateShader(std::string Path, SDL_GPUDevice * Device, CoSS_CreateShaderInfo * CoSShaderInfo);
+SDL_GPUShader * CoSS_CreateShader(const char * Path, SDL_GPUDevice * Device, CoSS_CreateShaderInfo * CoSShaderInfo);
 
 
 /** Creates a shader for the GPU.

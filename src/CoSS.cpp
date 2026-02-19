@@ -1,67 +1,5 @@
 #include "CoSS.hpp"
 
-#include <iostream>
-
-// struct CoSS_Vertex{
-//     float position[2];
-//     float color[4];
-// };
-
-// struct CoSS_Point{
-//     float position[2];
-// };
-
-// struct CoSS_Color{
-//     float color[4];
-// };
-
-// struct CoSS_Viewport{
-//     float position[4];
-// };
-
-// struct CoSS_Packet{
-//     void * Data;
-//     Uint32 Size;
-//     Uint32 Offset;
-// };
-
-// struct CoSS_UploadGPUBufferInfo{
-//     SDL_GPUBufferUsageFlags BufferUsage;
-//     bool Cycling;
-// };
-
-// struct CoSS_UpdateGPUBufferInfo{
-//     SDL_GPUBuffer * Buffer;
-//     CoSS_Packet * Packets;
-// };
-
-// struct CoSS_UploadGPUTextureInfo{
-//     SDL_GPUTextureCreateInfo * TextureInfo;
-//     bool Cycling;
-// };
-
-// struct CoSS_CreateShaderInfo{
-//     Uint32 UniformCount;
-//     SDL_GPUShaderFormat ShaderFormat;
-//     SDL_GPUShaderStage ShaderStage;
-//     std::string ShaderEntrypoint;
-// };
-
-// struct CoSS_CreatePipelineInfo{
-//     SDL_GPUVertexBufferDescription * VertexBufferDescription;
-//     Uint32 VertexBufferSize;
-//     SDL_GPUVertexAttribute * VertexAttributes;
-//     Uint32 VertexAttributeSize;
-//     SDL_GPUShader * VertexShader;
-//     SDL_GPUShader * FragmentShader;
-//     SDL_GPUPrimitiveType PrimitiveType;
-//     SDL_GPUGraphicsPipelineTargetInfo PipelineTarget;
-// };
-
-CoSS_UploadGPUBufferInfo CoSS_UploadGPUVertexCycling = {.BufferUsage=SDL_GPU_BUFFERUSAGE_VERTEX, .Cycling=true};
-CoSS_UploadGPUBufferInfo CoSS_UploadGPUVertexNoCycle = {.BufferUsage=SDL_GPU_BUFFERUSAGE_VERTEX, .Cycling=false};
-CoSS_UploadGPUBufferInfo CoSS_UploadGPUUniformCycling = {.BufferUsage=SDL_GPU_BUFFERUSAGE_GRAPHICS_STORAGE_READ, .Cycling=true};
-CoSS_UploadGPUBufferInfo CoSS_UploadGPUUniformNoCycle = {.BufferUsage=SDL_GPU_BUFFERUSAGE_GRAPHICS_STORAGE_READ, .Cycling=false};
 
 SDL_GPUBuffer * CoSS_UploadGPUBuffer(SDL_GPUDevice * Device, void * Data, Uint32 Size, CoSS_UploadGPUBufferInfo * BufferInfo, SDL_GPUBuffer * Buffer){
 
@@ -127,10 +65,14 @@ SDL_GPUTexture * CoSS_UploadGPUTexture(void * Data, Uint32 Size, SDL_GPUDevice *
 }
 
 
-SDL_GPUShader * CoSS_CreateShader(std::string Path, SDL_GPUDevice * Device, CoSS_CreateShaderInfo * CoSShaderInfo){
+SDL_GPUShader * CoSS_CreateShader(const char * Path, SDL_GPUDevice * Device, CoSS_CreateShaderInfo * CoSShaderInfo){
     size_t ShaderSize;
-    void * ShaderData = SDL_LoadFile(Path.c_str(), &ShaderSize);
-    SDL_GPUShaderCreateInfo ShaderInfo = {.code_size=ShaderSize, .code=(const Uint8 *)ShaderData, .entrypoint=CoSShaderInfo->ShaderEntrypoint.c_str(), .format=CoSShaderInfo->ShaderFormat, .stage=CoSShaderInfo->ShaderStage, .num_uniform_buffers=CoSShaderInfo->UniformCount};
+    void * ShaderData = SDL_LoadFile(Path, &ShaderSize);
+    const char * Entrypoint = "main";
+    if (CoSShaderInfo->ShaderEntrypoint){
+        Entrypoint = CoSShaderInfo->ShaderEntrypoint;
+    }
+    SDL_GPUShaderCreateInfo ShaderInfo = {.code_size=ShaderSize, .code=(const Uint8 *)ShaderData, .entrypoint=Entrypoint, .format=CoSShaderInfo->ShaderFormat, .stage=CoSShaderInfo->ShaderStage, .num_uniform_buffers=CoSShaderInfo->UniformCount};
     SDL_GPUShader * Shader = SDL_CreateGPUShader(Device, &ShaderInfo);
     SDL_free(ShaderData);
     return Shader;

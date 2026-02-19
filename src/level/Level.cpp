@@ -14,8 +14,8 @@ void Level::Load(LevelInitializer * Init, SDL_GPUDevice * Device){
     VisibleLayer = Init->VisibleLayer;
     // CollisionLayerBuffer = CoSS_UploadGPUBuffer(Device, CollisionLayer, Init->CollisionLayerSize, &CoSS_UploadGPUVertexCycling);
     CoSS_Vertex Offset[1] = {{0, 0, 0, 0, 0, 0}};
-    OffsetBuffer = CoSS_UploadGPUBuffer(Device, Offset, sizeof(Offset), &CoSS_UploadGPUVertexCycling);
-    VisibleLayerBuffer = CoSS_UploadGPUBuffer(Device, VisibleLayer, Init->VisibleLayerSize, &CoSS_UploadGPUVertexCycling);
+    OffsetBuffer = CoSS_UploadGPUBuffer(Device, Offset, sizeof(Offset), &CoSS_UploadGPUInfoGeneric.VertexCycling);
+    VisibleLayerBuffer = CoSS_UploadGPUBuffer(Device, VisibleLayer, Init->VisibleLayerSize, &CoSS_UploadGPUInfoGeneric.VertexCycling);
 
     Log.d("Level", "Printing VisibleLayer:");
     for (int i = 0; i < 11; i++){

@@ -2,9 +2,11 @@
 
 using Uint32 = unsigned int;
 
+
+
 typedef struct {
-    struct CoSS_Point * CollisionLayer;
-    struct CoSS_Vertex * VisibleLayer;
+    CoSS_Point * CollisionLayer;
+    CoSS_Vertex * VisibleLayer;
     Uint32 CollisionLayerSize;
     Uint32 VisibleLayerSize;
 } LevelInitializer;
